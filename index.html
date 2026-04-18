@@ -1,0 +1,230 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Disaster Resource Allocation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #333;
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    color: white;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+.input-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #667eea;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #5a67d8;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.card {
+    padding: 15px;
+    border-radius: 10px;
+    color: white;
+    position: relative;
+}
+
+.high { background: #e53e3e; }
+.medium { background: #dd6b20; }
+.low { background: #38a169; }
+
+.progress {
+    background: rgba(255,255,255,0.3);
+    border-radius: 20px;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    height: 10px;
+    border-radius: 20px;
+    background: white;
+}
+
+.status {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f7fafc;
+}
+
+footer {
+    text-align: center;
+    margin-top: 20px;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>🚨 Disaster Resource Allocation System</header>
+
+<div class="container">
+
+    <div class="input-group">
+        <input type="text" id="location" placeholder="Location">
+        <input type="number" id="severity" placeholder="Severity (1-10)">
+        <input type="number" id="need" placeholder="Resources Needed">
+        <button onclick="addDisaster()">Add</button>
+    </div>
+
+    <div class="input-group">
+        <input type="number" id="total" placeholder="Total Resources Available">
+        <button onclick="allocate()">Allocate</button>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="result" id="result"></div>
+
+</div>
+
+<footer>Mini Project | Greedy Algorithm Based Allocation</footer>
+
+<script>
+let disasters = [];
+
+function addDisaster() {
+    let loc = document.getElementById("location").value;
+    let sev = parseInt(document.getElementById("severity").value);
+    let need = parseInt(document.getElementById("need").value);
+
+    if (!loc || !sev || !need) {
+        alert("Fill all fields!");
+        return;
+    }
+
+    disasters.push({
+        loc, sev, need, allocated: 0
+    });
+
+    render();
+}
+
+function getClass(sev) {
+    if (sev >= 7) return "high";
+    if (sev >= 4) return "medium";
+    return "low";
+}
+
+function render() {
+    let container = document.getElementById("cards");
+    container.innerHTML = "";
+
+    disasters.forEach(d => {
+        let percent = d.need ? (d.allocated / d.need) * 100 : 0;
+
+        container.innerHTML += `
+        <div class="card ${getClass(d.sev)}">
+            <h3>${d.loc}</h3>
+            <p>Severity: ${d.sev}</p>
+            <p>Needed: ${d.need}</p>
+            <p>Allocated: ${d.allocated}</p>
+
+            <div class="progress">
+                <div class="progress-bar" style="width:${percent}%"></div>
+            </div>
+
+            <div class="status">
+                ${percent == 100 ? "Fully Supported" :
+                  percent > 0 ? "Partially Supported" : "No Support"}
+            </div>
+        </div>`;
+    });
+}
+
+function allocate() {
+    let total = parseInt(document.getElementById("total").value);
+    if (!total) {
+        alert("Enter total resources!");
+        return;
+    }
+
+    disasters.sort((a, b) => b.sev - a.sev);
+
+    let remaining = total;
+
+    disasters.forEach(d => {
+        if (remaining > 0) {
+            if (remaining >= d.need) {
+                d.allocated = d.need;
+                remaining -= d.need;
+            } else {
+                d.allocated = remaining;
+                remaining = 0;
+            }
+        } else {
+            d.allocated = 0;
+        }
+    });
+
+    render();
+
+    document.getElementById("result").innerHTML =
+        `<b>✔ Allocation Complete</b><br>Remaining Resources: ${remaining}`;
+}
+</script>
+
+</body>
+</html>
+```
